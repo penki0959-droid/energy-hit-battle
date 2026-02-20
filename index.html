@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>エナジーHITバトル</title>
+<style>
+body { font-family: sans-serif; text-align:center; background:#111; color:white; }
+button { font-size:20px; margin:5px; padding:10px 20px; }
+.energy { font-size:18px; margin:10px; }
+.log { margin-top:20px; min-height:50px; }
+</style>
+</head>
+<body>
+
+<h1>⚡エナジーHITバトル</h1>
+
+<div class="energy">
+あなた: エナジー <span id="pEnergy">10</span> / ポイント <span id="pPoint">0</span><br>
+CPU: エナジー <span id="cEnergy">10</span> / ポイント <span id="cPoint">0</span>
+</div>
+
+<div>
+<select id="finger">
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+</select>
+<label><input type="checkbox" id="hit"> HIT宣言</label>
+<button onclick="play()">せーの！</button>
+</div>
+
+<div class="log" id="log"></div>
+
+<script>
+let pEnergy=10, cEnergy=10;
+let pPoint=0, cPoint=0;
+let hitCooldown=false;
+
+function play(){
+if(pEnergy<=0 || cEnergy<=0) return;
+
+let pFinger=parseInt(document.getElementById("finger").value);
+let pHit=document.getElementById("hit").checked;
+let cFinger=Math.floor(Math.random()*5)+1;
+let cHit=false;
+
+let log="あなた:"+pFinger+" / CPU:"+cFinger+"<br>";
+
+if(pHit && hitCooldown){
+log+="HITは連続で使えません<br>";
+updateLog(log); return;
+}
+
+if(pHit){
+if(pFinger===cFinger){
+pPoint++;
+pEnergy+=pFinger;
+log+="HIT成功！1ポイント＆回復<br>";
+}else{
+cPoint++;
+pEnergy-=pFinger;
+log+="HIT失敗！CPUに1ポイント<br>";
+}
+hitCooldown=true;
+}else{
+hitCooldown=false;
+if(pFinger===cFinger){
+log+="あいこ！<br>";
+}else if(pFinger>cFinger){
+pPoint++;
+pEnergy-=pFinger;
+cEnergy-=cFinger;
+log+="勝利！<br>";
+}else{
+cPoint++;
+pEnergy-=pFinger;
+cEnergy-=cFinger;
+log+="敗北！<br>";
+}
+}
+
+checkEnd();
+updateDisplay();
+updateLog(log);
+}
+
+function checkEnd(){
+if(pEnergy<=0 && pPoint<3){
+alert("あなたの負け！");
+reset();
+}
+if(cEnergy<=0 && cPoint<3){
+alert("あなたの勝ち！");
+reset();
+}
+if(pPoint>=3){
+alert("あなたの勝ち！");
+reset();
+}
+if(cPoint>=3){
+alert("あなたの負け！");
+reset();
+}
+}
+
+function reset(){
+pEnergy=10; cEnergy=10;
+pPoint=0; cPoint=0;
+updateDisplay();
+}
+
+function updateDisplay(){
+document.getElementById("pEnergy").innerText=pEnergy;
+document.getElementById("cEnergy").innerText=cEnergy;
+document.getElementById("pPoint").innerText=pPoint;
+document.getElementById("cPoint").innerText=cPoint;
+}
+
+function updateLog(text){
+document.getElementById("log").innerHTML=text;
+}
+</script>
+
+</body>
+  </html>
